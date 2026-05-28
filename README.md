@@ -1,59 +1,170 @@
-# Frontend
+TP MONGODB - Dashboard de Ventas con MongoDB, Node.js y Angular
+Descripción del Proyecto
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+Este proyecto consiste en el desarrollo de un sistema fullstack conectado a MongoDB utilizando:
 
-## Development server
+MongoDB Compass
+Node.js
+Express
+Angular
+Bootstrap
 
-To start a local development server, run:
+El objetivo principal fue crear un dashboard dinámico capaz de consultar información desde una base de datos MongoDB utilizando el Aggregation Framework y mostrar los resultados en una interfaz web desarrollada en Angular.
 
-```bash
-ng serve
-```
+Tecnologías Utilizadas
+Backend
+Node.js
+Express.js
+MongoDB
+Frontend
+Angular
+Bootstrap
+Base de Datos
+MongoDB Compass
+Estructura del Proyecto
+hardwareBD/
+│
+├── backend/
+│   ├── server.js
+│   ├── package.json
+│
+├── frontend/
+│   ├── src/
+│   ├── angular.json
+│   ├── package.json
+│
+└── README.md
+Base de Datos
+Nombre de la Base
+hardwareBD
+Colección
+ventas
+Documentos Utilizados
+[
+  {
+    "_id": 1,
+    "producto": "SSD 1TB",
+    "categoria": "Almacenamiento",
+    "precio": 120,
+    "cantidad": 2
+  },
+  {
+    "_id": 2,
+    "producto": "Memoria RAM 16GB",
+    "categoria": "Memoria",
+    "precio": 80,
+    "cantidad": 4
+  },
+  {
+    "_id": 3,
+    "producto": "SSD 500GB",
+    "categoria": "Almacenamiento",
+    "precio": 70,
+    "cantidad": 1
+  },
+  {
+    "_id": 4,
+    "producto": "Procesador i7",
+    "categoria": "Procesadores",
+    "precio": 350,
+    "cantidad": 1
+  }
+]
+Pipeline de Aggregation
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+El proyecto utiliza un pipeline de MongoDB para:
 
-## Code scaffolding
+filtrar productos válidos
+calcular recaudaciones
+agrupar por categoría
+calcular promedios
+ordenar resultados
+Pipeline Completo
+[
+  {
+    "$match": {
+      "precio": {
+        "$gt": 0
+      }
+    }
+  },
+  {
+    "$project": {
+      "categoria": 1,
+      "cantidad": 1,
+      "recaudacionVenta": {
+        "$multiply": ["$precio", "$cantidad"]
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": "$categoria",
+      "totalRecaudado": {
+        "$sum": "$recaudacionVenta"
+      },
+      "cantidadItems": {
+        "$sum": "$cantidad"
+      },
+      "ticketPromedio": {
+        "$avg": "$recaudacionVenta"
+      }
+    }
+  },
+  {
+    "$match": {
+      "totalRecaudado": {
+        "$gt": 315
+      }
+    }
+  },
+  {
+    "$sort": {
+      "totalRecaudado": -1
+    }
+  }
+]
+Funcionamiento del Backend
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+El backend fue desarrollado con Express y se conecta a MongoDB utilizando el driver oficial.
 
-```bash
-ng generate component component-name
-```
+Endpoint principal
+GET /api/reporte-ventas
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Este endpoint:
 
-```bash
-ng generate --help
-```
+ejecuta el pipeline
+obtiene los datos procesados
+devuelve la información en formato JSON
+Funcionamiento del Frontend
 
-## Building
+El frontend desarrollado en Angular consume la API REST creada en Express y muestra la información en una tabla responsive utilizando Bootstrap.
 
-To build the project run:
+Información mostrada
+Categoría
+Total Recaudado
+Cantidad de productos vendidos
+Ticket promedio
+Resultado Final
 
-```bash
-ng build
-```
+El sistema muestra correctamente las categorías que superan los 315 de recaudación:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Categoría	Total
+Procesadores	350
+Memoria	320
+Ejecución del Proyecto
+Backend
 
-## Running unit tests
+Ubicarse dentro de la carpeta backend y ejecutar:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+node server.js
+Frontend
 
-```bash
-ng test
-```
+Ubicarse dentro de la carpeta frontend y ejecutar:
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+npm start
+URLs del Proyecto
+Frontend
+http://localhost:4200
+Backend
+http://localhost:3000/api/reporte-ventas
